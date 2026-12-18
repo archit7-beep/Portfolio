@@ -15,17 +15,3 @@ Personal portfolio website for Archit Sali (`archit7-beep`), built with React 19
 - GSAP (`ScrollTrigger`) & Lenis smooth scrolling
 - Custom WebGL2 shaders (`src/gl/InkBleedEngine.js`, `src/gl/WindLeafEngine.js`)
 
-## Local Development
-
-```bash
-npm install
-npm run dev
-```
-
-## Build & Netlify Deploy
-
-```bash
-npm run build
-```
-
-Configured with `netlify.toml` and `public/_redirects` for Netlify builds (`dist/`) and SPA route fallbacks.
