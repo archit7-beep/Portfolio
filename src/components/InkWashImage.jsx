@@ -123,29 +123,32 @@ export function InkWashImage({
     if (!wrap || !canvas || !imgEl) return
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const lightweightReveal = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches
     if (reduced) {
       imgEl.style.opacity = '1'
       canvas.style.display = 'none'
       return
     }
 
-    const gl = canvas.getContext('webgl', {
-      premultipliedAlpha: true,
-      alpha: true,
-      antialias: false,
-    })
+    const gl = lightweightReveal
+      ? null
+      : canvas.getContext('webgl', {
+          premultipliedAlpha: true,
+          alpha: true,
+          antialias: false,
+        })
 
     if (!gl) {
-      // Fallback CSS shadow-ink reveal if WebGL is unavailable
+      // Lightweight GPU-composited CSS ink reveal for mobile/touch or non-WebGL
+      canvas.style.display = 'none'
       const ctx = gsap.context(() => {
         gsap.fromTo(
           imgEl,
-          { opacity: 0, filter: 'grayscale(1) contrast(1.15)', scale: 1.04 },
+          { opacity: 0, scale: 1.04 },
           {
             opacity: 1,
-            filter: 'grayscale(0) contrast(1)',
             scale: 1,
-            duration: 1.4,
+            duration: 0.9,
             delay,
             ease: 'power3.out',
             scrollTrigger: { trigger: wrap, start: triggerStart, once: true },
@@ -249,6 +252,23 @@ export function InkWashImage({
       imgEl.addEventListener('load', uploadTexture, { once: true })
     }
 
+    const releaseWebGL = () => {
+      if (destroyed) return
+      destroyed = true
+      ro.disconnect()
+      canvas.style.display = 'none'
+      try {
+        gl.deleteTexture(tex)
+        gl.deleteBuffer(buf)
+        gl.deleteProgram(prog)
+        gl.deleteShader(vs)
+        gl.deleteShader(fs)
+        gl.getExtension('WEBGL_lose_context')?.loseContext()
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+
     const tl = gsap.timeline({
       paused: true,
       onUpdate: draw,
@@ -256,12 +276,13 @@ export function InkWashImage({
         if (!destroyed) {
           imgEl.style.opacity = '1'
           canvas.style.opacity = '0'
+          releaseWebGL()
         }
       },
     })
 
-    tl.to(state, { prog: 1, duration: 1.35, ease: 'power2.inOut' }, delay)
-      .to(state, { color: 1, duration: 1.15, ease: 'power2.inOut' }, delay + 0.45)
+    tl.to(state, { prog: 1, duration: 1.25, ease: 'power2.inOut' }, delay)
+      .to(state, { color: 1, duration: 1.05, ease: 'power2.inOut' }, delay + 0.4)
 
     const st = ScrollTrigger.create({
       trigger: wrap,
@@ -271,12 +292,9 @@ export function InkWashImage({
     })
 
     return () => {
-      destroyed = true
       st.kill()
       tl.kill()
-      ro.disconnect()
-      const ext = gl.getExtension('WEBGL_lose_context')
-      ext?.loseContext()
+      releaseWebGL()
     }
   }, [src, origin, seed, triggerStart, delay])
 

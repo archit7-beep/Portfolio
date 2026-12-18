@@ -13,41 +13,52 @@ export function KatanaScrollbar({ route, onScrollTo }) {
   const [dragging, setDragging] = useState(false)
 
   useEffect(() => {
-    const updateThumb = () => {
-      const doc = document.documentElement
-      const maxScroll = Math.max(0, doc.scrollHeight - doc.clientHeight)
-      const canScroll = maxScroll > 24
-      setScrollable((prev) => (prev === canScroll ? prev : canScroll))
+    let cachedMaxScroll = 0
+    let cachedTravel = 1
 
-      const track = trackRef.current
+    const updateThumbPosition = () => {
       const thumb = thumbRef.current
-      if (!track || !thumb || !canScroll) return
+      if (!thumb || cachedMaxScroll <= 24) return
 
-      const travel = Math.max(1, track.clientHeight - thumb.offsetHeight)
-      const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll))
-      thumb.style.transform = `translate3d(0, ${(progress * travel).toFixed(1)}px, 0)`
+      const scrollY = window.scrollY
+      const progress = Math.max(0, Math.min(1, scrollY / cachedMaxScroll))
+      thumb.style.transform = `translate3d(0, ${(progress * cachedTravel).toFixed(1)}px, 0)`
 
-      const distToEnd = maxScroll - window.scrollY
+      const distToEnd = cachedMaxScroll - scrollY
       if (progress >= 0.94 || distToEnd <= 32) {
         thumb.classList.add('is-flipped')
-      } else if (window.scrollY <= 32 || progress <= 0.04) {
+      } else if (scrollY <= 32 || progress <= 0.04) {
         thumb.classList.remove('is-flipped')
       }
     }
 
-    updateThumb()
-    const rafId = requestAnimationFrame(updateThumb)
+    const measureAndSync = () => {
+      const doc = document.documentElement
+      cachedMaxScroll = Math.max(0, doc.scrollHeight - doc.clientHeight)
+      const canScroll = cachedMaxScroll > 24
+      setScrollable((prev) => (prev === canScroll ? prev : canScroll))
 
-    window.addEventListener('scroll', updateThumb, { passive: true })
-    window.addEventListener('resize', updateThumb, { passive: true })
+      const track = trackRef.current
+      const thumb = thumbRef.current
+      if (track && thumb && canScroll) {
+        cachedTravel = Math.max(1, track.clientHeight - thumb.offsetHeight)
+      }
+      updateThumbPosition()
+    }
 
-    const ro = new ResizeObserver(updateThumb)
+    measureAndSync()
+    const rafId = requestAnimationFrame(measureAndSync)
+
+    window.addEventListener('scroll', updateThumbPosition, { passive: true })
+    window.addEventListener('resize', measureAndSync, { passive: true })
+
+    const ro = new ResizeObserver(measureAndSync)
     ro.observe(document.body)
 
     return () => {
       cancelAnimationFrame(rafId)
-      window.removeEventListener('scroll', updateThumb)
-      window.removeEventListener('resize', updateThumb)
+      window.removeEventListener('scroll', updateThumbPosition)
+      window.removeEventListener('resize', measureAndSync)
       ro.disconnect()
     }
   }, [route])

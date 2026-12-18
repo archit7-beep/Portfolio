@@ -255,20 +255,20 @@ export function ProjectsPage({ activeFilter, onFilterChange, onNavigate }) {
       {/* Full-height scenic layers covering all 4 rows of cards */}
       <div className="erga-scenery" aria-hidden="true">
         <div className="erga-scenery__hills">
-          <img src="/assets/scene/far.webp" alt="" />
+          <img src="/assets/scene/far.webp" alt="" decoding="async" />
         </div>
         <div className="erga-canopy">
-          <img src="/assets/projects-scene/canopy.jpg" alt="" />
+          <img src="/assets/projects-scene/canopy.webp" alt="" decoding="async" />
         </div>
         <div className="erga-midwash">
-          <img src="/assets/scene/mid.webp" alt="" className="erga-midwash__mist" />
-          <img src="/assets/works/twig-1.webp" alt="" className="erga-midwash__twig" />
+          <img src="/assets/scene/mid.webp" alt="" className="erga-midwash__mist" loading="lazy" decoding="async" />
+          <img src="/assets/works/twig-1.webp" alt="" className="erga-midwash__twig" loading="lazy" decoding="async" />
         </div>
         <div className="erga-meadow">
-          <img src="/assets/projects-scene/steps.jpg" alt="" />
+          <img src="/assets/projects-scene/steps.webp" alt="" loading="lazy" decoding="async" />
         </div>
         <div className="erga-reeds">
-          <img src="/assets/projects-scene/reeds.jpg" alt="" />
+          <img src="/assets/projects-scene/reeds.webp" alt="" loading="lazy" decoding="async" />
         </div>
       </div>
 

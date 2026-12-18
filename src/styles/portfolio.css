@@ -1197,6 +1197,7 @@ img {
   left: 26%;
   top: 21.2%;
   width: 48%;
+  filter: grayscale(1) brightness(0.18) contrast(1.35);
 }
 
 .bloom img:nth-child(2) {
@@ -4892,4 +4893,30 @@ html.theme-fade body * {
 
 :root[data-theme='dark'] .site-footer__legal {
   border-top-color: #1f1f26;
+}
+
+/* Mobile & coarse-touch scroll performance optimizations */
+@media (max-width: 900px), (pointer: coarse) {
+  .scene__grain {
+    display: none;
+  }
+
+  .hero__portrait {
+    filter: none;
+  }
+
+  .passage,
+  .repo-card,
+  .cred-card {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 420px;
+  }
+
+  .site-header,
+  .erga-dock,
+  .cred-bar,
+  .cred-topbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }

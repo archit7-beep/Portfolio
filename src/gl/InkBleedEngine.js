@@ -1,5 +1,4 @@
 import gsap from 'gsap'
-import { domToCanvas } from 'modern-screenshot'
 
 /**
  * WebGL2 Ink-Bleed Theme Transition Engine
@@ -248,6 +247,7 @@ function getViewportKey(theme, route) {
 }
 
 async function captureViewportCanvas() {
+  const { domToCanvas } = await import('modern-screenshot')
   const vw = document.documentElement.clientWidth
   const vh = document.documentElement.clientHeight
   const sy = Math.round(window.scrollY)
@@ -561,7 +561,6 @@ export class InkBleedController {
             this.canvas.classList.remove('is-active')
             this.cachedKey = ''
             this.cachedCanvas = null
-            this.scheduleCapture(route, 260)
           },
         })
       },

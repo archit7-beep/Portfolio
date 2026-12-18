@@ -23,6 +23,9 @@ export function Hero({ onNavigate }) {
     if (!hero) return
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches
+    let heroVisible = true
+    const ambientTweens = []
 
     const ctx = gsap.context(() => {
       if (reducedMotion) return
@@ -93,26 +96,32 @@ export function Hero({ onNavigate }) {
         gsap.to(meltRef.current, { scaleY: 1, ease: 'power1.out', scrollTrigger: meltOpt })
       }
 
-      // Mist & top-right branch gentle wind sway
-      hero.querySelectorAll('.mist--high, .mist--low').forEach((mist, idx) => {
-        gsap.to(mist, {
-          xPercent: idx % 2 ? -6 : 6,
-          duration: 9 + idx * 3,
-          ease: 'sine.inOut',
-          yoyo: true,
-          repeat: -1,
+      // Mist & top-right branch gentle wind sway (skip mist loops on touch mobile for smoothness)
+      if (!isTouchDevice) {
+        hero.querySelectorAll('.mist--high, .mist--low').forEach((mist, idx) => {
+          ambientTweens.push(
+            gsap.to(mist, {
+              xPercent: idx % 2 ? -6 : 6,
+              duration: 9 + idx * 3,
+              ease: 'sine.inOut',
+              yoyo: true,
+              repeat: -1,
+            })
+          )
         })
-      })
+      }
 
       if (branchRef.current) {
         gsap.set(branchRef.current, { transformOrigin: '100% 0%' })
-        gsap.to(branchRef.current, {
-          rotation: -2.4,
-          duration: 3.6,
-          ease: 'sine.inOut',
-          yoyo: true,
-          repeat: -1,
-        })
+        ambientTweens.push(
+          gsap.to(branchRef.current, {
+            rotation: -2.4,
+            duration: 3.6,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: -1,
+          })
+        )
       }
     }, heroRef)
 
@@ -190,6 +199,10 @@ export function Hero({ onNavigate }) {
     }
 
     const tickTags = (now) => {
+      if (!heroVisible || isTouchDevice) {
+        rafTags = 0
+        return
+      }
       const t = now / 1000
       const dt = lastTime ? Math.min(0.05, t - lastTime) : 0.016
       lastTime = t
@@ -206,7 +219,7 @@ export function Hero({ onNavigate }) {
       rafTags = requestAnimationFrame(tickTags)
     }
 
-    if (!reducedMotion) {
+    if (!reducedMotion && !isTouchDevice) {
       rafTags = requestAnimationFrame(tickTags)
     }
 
@@ -221,11 +234,13 @@ export function Hero({ onNavigate }) {
       held = null
     }
 
-    const cleanups = tagStates.map((st) => {
-      const fn = (e) => onPointerDownTag(e, st)
-      st.el.addEventListener('pointerdown', fn)
-      return () => st.el.removeEventListener('pointerdown', fn)
-    })
+    const cleanups = isTouchDevice
+      ? []
+      : tagStates.map((st) => {
+          const fn = (e) => onPointerDownTag(e, st)
+          st.el.addEventListener('pointerdown', fn)
+          return () => st.el.removeEventListener('pointerdown', fn)
+        })
 
     // Back & front drifting maple leaves inside Hero
     const leafTweens = new Set()
@@ -234,7 +249,7 @@ export function Hero({ onNavigate }) {
     const spawnHeroLeaf = (host, maxCount, sizeRange, everyMs, seeded = false) => {
       if (!host || reducedMotion) return
       const run = () => {
-        if (!host.isConnected || host.childElementCount >= maxCount) return
+        if (!heroVisible || !host.isConnected || host.childElementCount >= maxCount) return
         const img = document.createElement('img')
         const idx = Math.floor(Math.random() * 5)
         img.src = `/assets/scene/leaves/${idx}-s128.webp`
@@ -278,15 +293,39 @@ export function Hero({ onNavigate }) {
     }
 
     if (!reducedMotion) {
-      spawnHeroLeaf(backLeavesRef.current, 5, [14, 28], 1600, true)
-      spawnHeroLeaf(frontLeavesRef.current, 2, [34, 48], 3200, true)
+      spawnHeroLeaf(backLeavesRef.current, isTouchDevice ? 2 : 5, [14, 28], isTouchDevice ? 2600 : 1600, true)
+      if (!isTouchDevice) {
+        spawnHeroLeaf(frontLeavesRef.current, 2, [34, 48], 3200, true)
+      }
     }
 
-    hero.addEventListener('pointermove', onPointerMoveHero, { passive: true })
-    hero.addEventListener('pointermove', onTagMove, { passive: true })
-    window.addEventListener('pointerup', onPointerUpGlobal)
+    const heroIo = new IntersectionObserver(
+      ([entry]) => {
+        heroVisible = entry.isIntersecting
+        if (heroVisible) {
+          ambientTweens.forEach((tw) => tw.play())
+          leafTweens.forEach((tw) => tw.play())
+          if (!reducedMotion && !isTouchDevice && !rafTags) {
+            lastTime = 0
+            rafTags = requestAnimationFrame(tickTags)
+          }
+        } else {
+          ambientTweens.forEach((tw) => tw.pause())
+          leafTweens.forEach((tw) => tw.pause())
+        }
+      },
+      { threshold: 0.02 }
+    )
+    heroIo.observe(hero)
+
+    if (!isTouchDevice) {
+      hero.addEventListener('pointermove', onPointerMoveHero, { passive: true })
+      hero.addEventListener('pointermove', onTagMove, { passive: true })
+      window.addEventListener('pointerup', onPointerUpGlobal)
+    }
 
     return () => {
+      heroIo.disconnect()
       ctx.revert()
       cancelAnimationFrame(rafParallax)
       cancelAnimationFrame(rafTags)

@@ -157,7 +157,7 @@ function ZenGardenSvg() {
       {/* Transparent RGBA sumi-e boulders + sage watercolor moss locked in exact 800x450 SVG space */}
       <image
         className="zen-boulders-img"
-        href="/assets/profile-page/zen-rocks.png"
+        href="/assets/profile-page/zen-rocks.webp"
         x="0"
         y="0"
         width="800"
@@ -323,7 +323,7 @@ export function ProfilePage({ onNavigate }) {
       {/* 2. Dark Charcoal Band — The Path So Far (2024, 2025, 2026) */}
       <section className="prof-method" aria-labelledby="path-band-title">
         <div className="prof-method__bamboo" aria-hidden="true">
-          <img src="/assets/profile-page/bamboo-dark.png" alt="" />
+          <img src="/assets/profile-page/bamboo-dark.webp" alt="" loading="lazy" decoding="async" />
         </div>
 
         <div className="prof-method__inner">
@@ -370,7 +370,7 @@ export function ProfilePage({ onNavigate }) {
       <section className="prof-split" aria-labelledby="tools-band-title">
         <div className="prof-split__inner prof-split__inner--ruled">
           <div className="prof-split__art">
-            <img src="/assets/profile-page/tools-jar.png" alt="Ink brush and drafting tools jar" />
+            <img src="/assets/profile-page/tools-jar.webp" alt="Ink brush and drafting tools jar" loading="lazy" decoding="async" />
           </div>
 
           <div className="prof-split__head">
@@ -408,8 +408,10 @@ export function ProfilePage({ onNavigate }) {
         <div className="prof-split__inner">
           <div className="prof-split__art prof-split__art--books">
             <img
-              src="/assets/profile-page/books-lantern.png"
+              src="/assets/profile-page/books-lantern.webp"
               alt="Stacked books beside a warm washi paper lantern"
+              loading="lazy"
+              decoding="async"
             />
           </div>
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import Lenis from 'lenis'
 import gsap from 'gsap'
@@ -10,13 +10,20 @@ import { SkillsSection } from './components/SkillsSection'
 import { ProfileSection } from './components/ProfileSection'
 import { ContactFooter } from './components/ContactFooter'
 import { PagePetals } from './components/PagePetals'
-import { ProjectsPage } from './pages/ProjectsPage'
-import { ProfilePage } from './pages/ProfilePage'
-import { CredentialsPage } from './pages/CredentialsPage'
 import { InkBleedController } from './gl/InkBleedEngine'
 import { WindLeafController } from './gl/WindLeafEngine'
 import { KatanaScrollbar } from './components/KatanaScrollbar'
 import { SamuraiSlashIntro } from './components/SamuraiSlashIntro'
+
+const ProjectsPage = lazy(() =>
+  import('./pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage }))
+)
+const ProfilePage = lazy(() =>
+  import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
+)
+const CredentialsPage = lazy(() =>
+  import('./pages/CredentialsPage').then((m) => ({ default: m.CredentialsPage }))
+)
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -175,11 +182,12 @@ export function App() {
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) return
+    const isCoarseTouch = window.matchMedia('(pointer: coarse)').matches
+    if (reduced || isCoarseTouch) return
 
     const lenis = new Lenis({
-      lerp: 0.085,
-      wheelMultiplier: 0.9,
+      lerp: 0.1,
+      wheelMultiplier: 0.95,
       smoothWheel: true,
     })
     lenisRef.current = lenis
@@ -187,7 +195,6 @@ export function App() {
     lenis.on('scroll', ScrollTrigger.update)
     const tick = (time) => lenis.raf(time * 1000)
     gsap.ticker.add(tick)
-    gsap.ticker.lagSmoothing(0)
 
     return () => {
       gsap.ticker.remove(tick)
@@ -199,19 +206,8 @@ export function App() {
   useEffect(() => {
     const id = setTimeout(() => {
       ScrollTrigger.refresh()
-      inkEngineRef.current?.scheduleCapture(route, 220)
-    }, 100)
+    }, 120)
     return () => clearTimeout(id)
-  }, [route])
-
-  useEffect(() => {
-    const onSettled = () => inkEngineRef.current?.scheduleCapture(route, 240)
-    window.addEventListener('scroll', onSettled, { passive: true })
-    window.addEventListener('resize', onSettled, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onSettled)
-      window.removeEventListener('resize', onSettled)
-    }
   }, [route])
 
   const scrollImmediateOrLenis = useCallback((target, immediate = false) => {
@@ -328,19 +324,21 @@ export function App() {
           </>
         )}
 
-        {route === '/projects' && (
-          <ProjectsPage
-            activeFilter={activeFilter}
-            onFilterChange={setActiveFilter}
-            onNavigate={navigate}
-          />
-        )}
+        <Suspense fallback={null}>
+          {route === '/projects' && (
+            <ProjectsPage
+              activeFilter={activeFilter}
+              onFilterChange={setActiveFilter}
+              onNavigate={navigate}
+            />
+          )}
 
-        {route === '/profile' && <ProfilePage onNavigate={navigate} />}
+          {route === '/profile' && <ProfilePage onNavigate={navigate} />}
 
-        {route === '/credential' && (
-          <CredentialsPage onNavigate={navigate} onStageModeChange={setCredFullscreen} />
-        )}
+          {route === '/credential' && (
+            <CredentialsPage onNavigate={navigate} onStageModeChange={setCredFullscreen} />
+          )}
+        </Suspense>
 
         {!(route === '/credential' && credFullscreen) && (
           <ContactFooter onNavigate={navigate} isSubpage={isSubpage} />

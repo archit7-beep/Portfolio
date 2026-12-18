@@ -81,104 +81,80 @@ function PassageItem({ project, index, hoveredCard, onTilt, onReset }) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) return
 
+    const isMobile = window.matchMedia('(max-width: 760px)').matches
+
     const ctx = gsap.context(() => {
       const rulesH = card.querySelectorAll('.work-card__rule--t, .work-card__rule--m, .work-card__rule--b')
       const rulesV = card.querySelectorAll('.work-card__rule--l, .work-card__rule--r')
       const bloomsEls = [...trunk.querySelectorAll('.bloom')]
       const sprigs = [...trunk.querySelectorAll('.sprig')]
 
-      // Sort blossoms in the direction the branch grows (left->right or right->left)
-      bloomsEls.sort((a, b) => {
-        const ax = parseFloat(a.style.getPropertyValue('--x'))
-        const bx = parseFloat(b.style.getPropertyValue('--x'))
-        return isLeft ? bx - ax : ax - bx
-      })
-
-      // Initial state: branch un-grown, all leaves/blossoms black sumi-e ink buds
-      gsap.set(trunk, { '--grow': '8%' })
-      gsap.set(bloomsEls, {
-        scale: 0.6,
-        filter: 'grayscale(1) brightness(0.14) contrast(1.4)',
-      })
-      gsap.set(sprigs, {
-        scale: 0.72,
-        filter: 'grayscale(1) brightness(0.22) contrast(1.3)',
-      })
       gsap.set(rulesH, { scaleX: 0 })
       gsap.set(rulesV, { scaleY: 0 })
 
-      // 1. Scroll-scrubbed branch sweep + black-ink -> pink sakura bloom along the branch!
-      const branchTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: passage,
-          start: 'top 86%',
-          end: 'bottom 42%',
-          scrub: 0.75,
-        },
-      })
+      if (!isMobile) {
+        // Sort blossoms in the direction the branch grows (left->right or right->left)
+        bloomsEls.sort((a, b) => {
+          const ax = parseFloat(a.style.getPropertyValue('--x'))
+          const bx = parseFloat(b.style.getPropertyValue('--x'))
+          return isLeft ? bx - ax : ax - bx
+        })
 
-      branchTl
-        .fromTo(trunk, { y: '6svh' }, { y: '-5svh', ease: 'none' }, 0)
-        .to(trunk, { '--grow': '100%', duration: 0.55, ease: 'power1.out' }, 0)
+        // Pure GPU-composited transform + opacity reveal (zero per-frame CSS filter re-rasterization)
+        gsap.set(trunk, { '--grow': '8%' })
+        gsap.set(bloomsEls, { scale: 0.65 })
+        gsap.set(sprigs, { scale: 0.72, opacity: 0.25 })
 
-      bloomsEls.forEach((bloom, idx) => {
-        const [, half, open] = bloom.querySelectorAll('img')
-        const at = 0.08 + (idx / Math.max(1, bloomsEls.length)) * 0.58
-
-        // Transition from tiny black ink silhouette -> full pink sakura blossom
-        branchTl.to(
-          bloom,
-          {
-            scale: 1,
-            filter: 'grayscale(0) brightness(1) contrast(1)',
-            duration: 0.28,
-            ease: 'power2.out',
+        const branchTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: passage,
+            start: 'top 86%',
+            end: 'bottom 42%',
+            scrub: 0.75,
           },
-          at
-        )
-        if (half && open) {
-          branchTl.to(half, { opacity: 1, duration: 0.08 }, at + 0.05)
-          branchTl.to(open, { opacity: 1, duration: 0.12 }, at + 0.12)
-        }
-      })
+        })
 
-      sprigs.forEach((sprig, idx) => {
-        branchTl.to(
-          sprig,
-          {
-            scale: 1,
-            filter: 'grayscale(0) brightness(1) contrast(1)',
-            duration: 0.3,
-            ease: 'power2.out',
-          },
-          0.16 + idx * 0.1
-        )
-      })
+        branchTl
+          .fromTo(trunk, { y: '6svh' }, { y: '-5svh', ease: 'none' }, 0)
+          .to(trunk, { '--grow': '100%', duration: 0.55, ease: 'power1.out' }, 0)
 
-      // 2. Card frame rules & entrance reveal
+        bloomsEls.forEach((bloom, idx) => {
+          const [, half, open] = bloom.querySelectorAll('img')
+          const at = 0.08 + (idx / Math.max(1, bloomsEls.length)) * 0.58
+
+          branchTl.to(
+            bloom,
+            { scale: 1, duration: 0.28, ease: 'power2.out' },
+            at
+          )
+          if (half && open) {
+            branchTl.to(half, { opacity: 1, duration: 0.08 }, at + 0.05)
+            branchTl.to(open, { opacity: 1, duration: 0.12 }, at + 0.12)
+          }
+        })
+
+        sprigs.forEach((sprig, idx) => {
+          branchTl.to(
+            sprig,
+            { scale: 1, opacity: 1, duration: 0.3, ease: 'power2.out' },
+            0.16 + idx * 0.1
+          )
+        })
+      }
+
+      // Card frame rules & entrance reveal
       const cardTl = gsap.timeline({
         scrollTrigger: {
           trigger: passage,
-          start: 'top 80%',
+          start: 'top 84%',
           once: true,
         },
       })
 
       cardTl
-        .from(card, { y: 22, opacity: 0, duration: 0.75, ease: 'power3.out' }, 0)
-        .to(rulesH, { scaleX: 1, duration: 0.7, stagger: 0.07, ease: 'power3.out' }, 0.12)
-        .to(rulesV, { scaleY: 1, duration: 0.7, stagger: 0.07, ease: 'power3.out' }, 0.22)
-
-      // Gentle ambient sway on sprigs & moss
-      trunk.querySelectorAll('.sprig, .moss').forEach((el) => {
-        gsap.to(el, {
-          rotation: gsap.utils.random(-3, 3),
-          duration: gsap.utils.random(2.8, 4.4),
-          yoyo: true,
-          repeat: -1,
-          ease: 'sine.inOut',
-        })
-      })
+        .from(card, { y: 20, opacity: 0, duration: 0.65, ease: 'power3.out' }, 0)
+        .to(rulesH, { scaleX: 1, duration: 0.6, stagger: 0.06, ease: 'power3.out' }, 0.1)
+        .to(rulesV, { scaleY: 1, duration: 0.6, stagger: 0.06, ease: 'power3.out' }, 0.18)
     }, passageRef)
 
     return () => ctx.revert()
