@@ -108,10 +108,10 @@ export function ProfileSection({ onNavigate }) {
             />
             <figure className="profile__sitter profile__sitter--seated">
               <img
-                src="/assets/profile/archit-seated.webp"
-                alt="Archit Sali sitting on a stone beneath the sakura tree"
-                width="680"
-                height="906"
+                src="/assets/profile/ninja-coder.webp"
+                alt="Ninja coding on a laptop beneath the sakura tree"
+                width="324"
+                height="295"
                 loading="lazy"
                 decoding="async"
               />

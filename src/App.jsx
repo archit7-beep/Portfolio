@@ -61,7 +61,7 @@ export function App() {
       if (reduced) return
       const target = e.target
       if (!(target instanceof Element)) return
-      const btn = target.closest('.ink-btn, .erga-dock__btn, .skill__link, .work-info__link')
+      const btn = target.closest('.ink-btn, .resume-btn, .erga-dock__btn, .skill__link, .work-info__link')
       if (!btn || btn.closest('.site-header__logo--toggle')) return
       const pt =
         e.detail === 0

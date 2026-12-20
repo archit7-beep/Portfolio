@@ -503,8 +503,60 @@ img {
   --link-line: 2px;
 }
 
-.site-header__nav a:not(.btn) {
+.site-header__nav a:not(.btn):not(.resume-btn) {
   padding: 0.25rem 0;
+}
+
+.resume-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.92rem 0.42rem 0.45rem;
+  border-radius: 999px;
+  border: 1.25px solid rgb(20 20 24 / 0.28);
+  background: rgb(246 245 241 / 0.94);
+  color: #16161a;
+  font-family: var(--font-label);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgb(16 16 20 / 0.14), 0 1px 2px rgb(16 16 20 / 0.08);
+  transition: background-color 0.28s var(--ease), color 0.28s var(--ease), border-color 0.28s var(--ease), transform 0.28s var(--ease), box-shadow 0.28s var(--ease);
+}
+
+.resume-btn__badge {
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 999px;
+  background: var(--shu, #c8372c);
+  color: #f8f7f4;
+  transition: transform 0.28s var(--ease), background-color 0.28s var(--ease), color 0.28s var(--ease);
+}
+
+.resume-btn:hover,
+.resume-btn:focus-visible {
+  background: #16161a;
+  border-color: #16161a;
+  color: #f3f2ee;
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 24px rgb(16 16 20 / 0.22);
+}
+
+.resume-btn:hover .resume-btn__badge,
+.resume-btn:focus-visible .resume-btn__badge {
+  transform: translateY(1px);
+  background: #ef4d63;
+  color: #ffffff;
+}
+
+.resume-btn--mobile {
+  align-self: flex-start;
+  padding: 0.52rem 1.05rem 0.52rem 0.55rem;
+  font-size: 0.72rem;
 }
 
 .site-header__nav a[aria-current='page'] {
@@ -578,6 +630,11 @@ img {
 .menu__mail {
   font-size: var(--fs-sm);
   font-weight: 500;
+  color: #f2f2ef;
+}
+
+.menu__lang {
+  color: rgb(242 242 239 / 0.72);
 }
 
 @media (max-width: 760px) {
@@ -1980,10 +2037,10 @@ img {
 .profile__sitter--seated {
   position: absolute;
   left: 31.6%;
-  top: 66.2%;
+  top: 74.2%;
   transform: translateX(-50%);
-  width: 27%;
-  aspect-ratio: 680 / 906;
+  width: 22%;
+  aspect-ratio: 324 / 295;
   margin: 0;
   pointer-events: none;
   z-index: 2;
@@ -4696,6 +4753,20 @@ html.theme-fade body * {
 
 :root[data-theme='dark'] .hero__word {
   color: #edece8;
+}
+
+:root[data-theme='dark'] .resume-btn {
+  background: rgb(22 22 28 / 0.94);
+  border-color: rgb(243 242 238 / 0.34);
+  color: #f3f2ee;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.52);
+}
+
+:root[data-theme='dark'] .resume-btn:hover,
+:root[data-theme='dark'] .resume-btn:focus-visible {
+  background: #f3f2ee;
+  border-color: #f3f2ee;
+  color: #121216;
 }
 
 /* Hanging wood tags turned deep obsidian slips so ivory text pops */

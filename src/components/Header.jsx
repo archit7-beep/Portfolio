@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Download } from 'lucide-react'
 import { InkButton } from './InkButton'
 import { PROFILE } from '../data/portfolioData'
 
@@ -109,13 +110,15 @@ export function Header({ currentRoute = '/', onNavigate, theme = 'light', onTogg
             Contact
           </InkButton>
           <a
-            className="lang"
-            href={PROFILE.socials.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub profile"
+            className="resume-btn"
+            href="/resume.pdf"
+            download="Archit_Sali_Resume.pdf"
+            aria-label="Download Resume PDF"
           >
-            GH / @{PROFILE.handle}
+            <span className="resume-btn__badge" aria-hidden="true">
+              <Download size={12} strokeWidth={2.2} />
+            </span>
+            <span className="resume-btn__label">Resume</span>
           </a>
         </nav>
       </header>
@@ -193,6 +196,17 @@ export function Header({ currentRoute = '/', onNavigate, theme = 'light', onTogg
             >
               Contact
             </InkButton>
+            <a
+              className="resume-btn resume-btn--mobile"
+              href="/resume.pdf"
+              download="Archit_Sali_Resume.pdf"
+              onClick={() => setMenuOpen(false)}
+            >
+              <span className="resume-btn__badge" aria-hidden="true">
+                <Download size={13} strokeWidth={2.2} />
+              </span>
+              <span className="resume-btn__label">Download Resume</span>
+            </a>
             <a className="menu__mail link" href={`mailto:${PROFILE.email}`}>
               {PROFILE.email}
             </a>
